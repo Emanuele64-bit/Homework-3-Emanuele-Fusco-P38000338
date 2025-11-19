@@ -2,226 +2,273 @@
 <sdf version="1.9">
   <model name="gz_fyd">
 
+    <!-- Nessuna rotazione globale -->
+    <pose>0 0 .025 0 0 0</pose>
+    <self_collide>false</self_collide>
     <static>false</static>
 
     <!-- ============================================================== -->
-    <!-- BASE LINK con croce semplice ruotata di 45°                    -->
+    <!-- BASE LINK (frame pulito, non ruotato)                         -->
     <!-- ============================================================== -->
     <link name="base_link">
-
-      <!-- Rotazione della croce -->
-      <pose>0 0 0 0 0 0.785398</pose>
+      <pose>0 0 0 0 0 0</pose>
 
       <inertial>
-        <mass>1.0</mass>
+        <mass>2.0</mass>
         <inertia>
-          <ixx>0.02</ixx>
-          <iyy>0.02</iyy>
-          <izz>0.04</izz>
+          <ixx>0.02166666666666667</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.02166666666666667</iyy>
+          <iyz>0</iyz>
+          <izz>0.04000000000000001</izz>
         </inertia>
       </inertial>
 
-      <!-- Braccio verticale -->
-      <visual name="vertical_arm">
+      <gravity>true</gravity>
+      <velocity_decay/>
+
+      <!-- ============================================================ -->
+      <!-- CROCE RUOTATA DI 45° SOLO VISIVAMENTE                        -->
+      <!-- ============================================================ -->
+
+      <!-- Braccio 1 (in realtà asse X ma ruotato di +45°) -->
+      <visual name="arm_1">
+        <pose>0 0 0 0 0 0.785398</pose>
         <geometry>
-          <box>
-            <size>0.6 0.05 0.05</size>
-          </box>
+          <box><size>0.6 0.05 0.05</size></box>
         </geometry>
       </visual>
 
-      <!-- Braccio orizzontale -->
-      <visual name="horizontal_arm">
-        <pose>0 0 0 0 0 1.5708</pose>
+      <!-- Braccio 2 (+45° + 90° = 135° = 2.35619 rad) -->
+      <visual name="arm_2">
+        <pose>0 0 0 0 0 2.35619</pose>
         <geometry>
-          <box>
-            <size>0.6 0.05 0.05</size>
-          </box>
+          <box><size>0.6 0.05 0.05</size></box>
         </geometry>
       </visual>
 
-      <!-- Collisione della croce -->
+      <!-- Collisione coerente (quadrata) -->
       <collision name="cross_collision">
         <geometry>
-          <box>
-            <size>0.6 0.6 0.05</size>
-          </box>
+          <box><size>0.6 0.6 0.05</size></box>
         </geometry>
       </collision>
+
+
+      <!-- ====================== SENSORI ORIGINALI ====================== -->
+
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure>
+            <noise type="gaussian">
+              <mean>0</mean><stddev>3</stddev>
+            </noise>
+          </pressure>
+        </air_pressure>
+      </sensor>
+
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <always_on>1</always_on>
+        <update_rate>100</update_rate>
+        <magnetometer>
+          <x><noise type="gaussian"><stddev>0.0001</stddev></noise></x>
+          <y><noise type="gaussian"><stddev>0.0001</stddev></noise></y>
+          <z><noise type="gaussian"><stddev>0.0001</stddev></noise></z>
+        </magnetometer>
+      </sensor>
+
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>250</update_rate>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.00686</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+
+      <sensor name="navsat_sensor" type="navsat">
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+      </sensor>
 
     </link>
 
 
+
+
     <!-- ============================================================== -->
-    <!-- ROTOR 0                                                        -->
+    <!-- ROTORI (posizioni standard, NON ruotati)                      -->
     <!-- ============================================================== -->
+
+    <!-- ROTOR 0 - front right -->
     <link name="rotor_0">
-      <pose>0.174 -0.174 0.06 0 0 0</pose>
+      <pose>0.20 -0.20 0.06 0 0 0</pose>
 
-      <inertial>
-        <mass>0.016</mass>
-        <inertia>
-          <ixx>1e-6</ixx>
-          <iyy>1e-6</iyy>
-          <izz>1e-6</izz>
-        </inertia>
-      </inertial>
+      <inertial><mass>0.016</mass><inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia></inertial>
 
-      <visual name="rotor_0_prop">
+      <visual name="prop_0">
         <pose>-0.022 -0.146 -0.016 0 0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>0.846 0.846 0.846</scale>
-            <uri>model://fyd/meshes/1345_prop_ccw.stl</uri>
-          </mesh>
-        </geometry>
+        <geometry><mesh><scale>0.846 0.846 0.846</scale>
+          <uri>model://fyd/meshes/1345_prop_ccw.stl</uri>
+        </mesh></geometry>
       </visual>
 
-      <collision name="rotor_0_col">
-        <geometry>
-          <sphere>
-            <radius>0.15</radius>
-          </sphere>
-        </geometry>
-      </collision>
+      <collision name="col_0"><geometry><sphere><radius>0.15</radius></sphere></geometry></collision>
     </link>
 
     <joint name="rotor_0_joint" type="revolute">
-      <parent>base_link</parent>
-      <child>rotor_0</child>
-      <axis>
-        <xyz>0 0 1</xyz>
-      </axis>
+      <parent>base_link</parent><child>rotor_0</child>
+      <axis><xyz>0 0 1</xyz></axis>
     </joint>
 
 
-    <!-- ============================================================== -->
-    <!-- ROTOR 1                                                        -->
-    <!-- ============================================================== -->
+
+    <!-- ROTOR 1 - rear left -->
     <link name="rotor_1">
-      <pose>-0.174 0.174 0.06 0 0 0</pose>
+      <pose>-0.20 0.20 0.06 0 0 0</pose>
 
-      <inertial>
-        <mass>0.016</mass>
-        <inertia>
-          <ixx>1e-6</ixx>
-          <iyy>1e-6</iyy>
-          <izz>1e-6</izz>
-        </inertia>
-      </inertial>
+      <inertial><mass>0.016</mass><inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia></inertial>
 
-      <visual name="rotor_1_prop">
+      <visual name="prop_1">
         <pose>-0.022 -0.146 -0.016 0 0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>0.846 0.846 0.846</scale>
-            <uri>model://fyd/meshes/1345_prop_ccw.stl</uri>
-          </mesh>
-        </geometry>
+        <geometry><mesh><scale>0.846 0.846 0.846</scale>
+          <uri>model://fyd/meshes/1345_prop_ccw.stl</uri>
+        </mesh></geometry>
       </visual>
 
-      <collision name="rotor_1_col">
-        <geometry>
-          <sphere>
-            <radius>0.15</radius>
-          </sphere>
-        </geometry>
-      </collision>
+      <collision name="col_1"><geometry><sphere><radius>0.15</radius></sphere></geometry></collision>
     </link>
 
     <joint name="rotor_1_joint" type="revolute">
-      <parent>base_link</parent>
-      <child>rotor_1</child>
-      <axis>
-        <xyz>0 0 1</xyz>
-      </axis>
+      <parent>base_link</parent><child>rotor_1</child>
+      <axis><xyz>0 0 1</xyz></axis>
     </joint>
 
 
-    <!-- ============================================================== -->
-    <!-- ROTOR 2                                                        -->
-    <!-- ============================================================== -->
+
+    <!-- ROTOR 2 - front left -->
     <link name="rotor_2">
-      <pose>0.174 0.174 0.06 0 0 0</pose>
+      <pose>0.2 0.20 0.06 0 0 0</pose>
 
-      <inertial>
-        <mass>0.016</mass>
-        <inertia>
-          <ixx>1e-6</ixx>
-          <iyy>1e-6</iyy>
-          <izz>1e-6</izz>
-        </inertia>
-      </inertial>
+      <inertial><mass>0.016</mass><inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia></inertial>
 
-      <visual name="rotor_2_prop">
+      <visual name="prop_2">
         <pose>-0.022 -0.146 -0.016 0 0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>0.846 0.846 0.846</scale>
-            <uri>model://fyd/meshes/1345_prop_cw.stl</uri>
-          </mesh>
-        </geometry>
+        <geometry><mesh><scale>0.846 0.846 0.846</scale>
+          <uri>model://fyd/meshes/1345_prop_cw.stl</uri>
+        </mesh></geometry>
       </visual>
 
-      <collision name="rotor_2_col">
-        <geometry>
-          <sphere>
-            <radius>0.15</radius>
-          </sphere>
-        </geometry>
-      </collision>
+      <collision name="col_2"><geometry><sphere><radius>0.15</radius></sphere></geometry></collision>
     </link>
 
     <joint name="rotor_2_joint" type="revolute">
-      <parent>base_link</parent>
-      <child>rotor_2</child>
-      <axis>
-        <xyz>0 0 1</xyz>
-      </axis>
+      <parent>base_link</parent><child>rotor_2</child>
+      <axis><xyz>0 0 1</xyz></axis>
     </joint>
 
 
-    <!-- ============================================================== -->
-    <!-- ROTOR 3                                                        -->
-    <!-- ============================================================== -->
+
+    <!-- ROTOR 3 - rear right -->
     <link name="rotor_3">
-      <pose>-0.174 -0.174 0.06 0 0 0</pose>
+      <pose>-0.20 -0.20 0.06 0 0 0</pose>
 
-      <inertial>
-        <mass>0.016</mass>
-        <inertia>
-          <ixx>1e-6</ixx>
-          <iyy>1e-6</iyy>
-          <izz>1e-6</izz>
-        </inertia>
-      </inertial>
+      <inertial><mass>0.016</mass><inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia></inertial>
 
-      <visual name="rotor_3_prop">
+      <visual name="prop_3">
         <pose>-0.022 -0.146 -0.016 0 0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>0.846 0.846 0.846</scale>
-            <uri>model://fyd/meshes/1345_prop_cw.stl</uri>
-          </mesh>
-        </geometry>
+        <geometry><mesh><scale>0.846 0.846 0.846</scale>
+          <uri>model://fyd/meshes/1345_prop_cw.stl</uri>
+        </mesh></geometry>
       </visual>
 
-      <collision name="rotor_3_col">
-        <geometry>
-          <sphere>
-            <radius>0.15</radius>
-          </sphere>
-        </geometry>
-      </collision>
+      <collision name="col_3"><geometry><sphere><radius>0.15</radius></sphere></geometry></collision>
     </link>
 
     <joint name="rotor_3_joint" type="revolute">
-      <parent>base_link</parent>
-      <child>rotor_3</child>
-      <axis>
-        <xyz>0 0 1</xyz>
-      </axis>
+      <parent>base_link</parent><child>rotor_3</child>
+      <axis><xyz>0 0 1</xyz></axis>
     </joint>
+
+
+    <!-- MOTORI -->
+
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName>
+      <linkName>rotor_0</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>0</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName>
+      <linkName>rotor_1</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>1</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName>
+      <linkName>rotor_2</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>2</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName>
+      <linkName>rotor_3</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1000.0</maxRotVelocity>
+      <motorConstant>8.54858e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>3</motorNumber>
+      <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+
 
   </model>
 </sdf>
