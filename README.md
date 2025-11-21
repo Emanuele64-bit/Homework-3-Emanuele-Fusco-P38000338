@@ -18,10 +18,3 @@ Then, in the PX4 terminal, run:
 ```sh
 commander takeoff
 ```
-
-## Force land
-Build all the need packages:
-```sh
-colcon build --packages-select px4_msgs force_land
-. install/setup.bash
-```
