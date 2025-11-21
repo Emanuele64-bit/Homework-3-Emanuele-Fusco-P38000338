@@ -38,18 +38,18 @@ Now, if the drone starts to fly, when it reaches an altitude greater than **20m*
 ### Bag File
 To visualize the result recorded in the bag file:
 1. build the the package of the node devoted to re-publish the z coordinate with ENU convention and run it:
-```sh
-colcon build --packages-select enu_publisher
-. install/setup.bash
-ros2 run enu_publisher enu_publisher_node
-```
+>```sh
+>colcon build --packages-select enu_publisher
+>. install/setup.bash
+>ros2 run enu_publisher enu_publisher_node
+>```
 2. in another terminal, run `rqt_plot` as shown below:
-```sh
-ros2 run rqt_plot rqt_plot
-```
+>```sh
+>ros2 run rqt_plot rqt_plot
+>```
 3. add `/ENU_z/data` and `/fmu/out/manual_control_setpoint/throttle` in the plot;
 4. play the bag in a new terminal as follows:
-```sh
-ros2 bag play fyd_subset/
-```
+>```sh
+>ros2 bag play fyd_subset/
+>```
 
