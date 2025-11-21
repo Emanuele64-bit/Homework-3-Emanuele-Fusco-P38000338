@@ -25,7 +25,11 @@ Build all the need packages:
 colcon build --packages-select px4_msgs force_land
 . install/setup.bash
 ```
-Run the node:
+In a new terminal, go inside `ros2_ws/src` and create the bridge:
+```sh
+. DDS_run.sh
+```
+Open another shell and run the following node:
 ```sh
 ros2 run force_land force_land
 ```
