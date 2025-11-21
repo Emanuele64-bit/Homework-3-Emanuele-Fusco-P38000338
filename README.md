@@ -18,7 +18,7 @@ Then, in the PX4 terminal, do:
 ```sh
 commander takeoff
 ```
-to make the drone fly and hold the altitude.
+to make the drone fly and go around the map.
 
 ## Force land
 Build all the needed packages:
@@ -34,10 +34,10 @@ Start a new simulation with the drone **Ready to Fly** on the ground and, by ope
 ```sh
 ros2 run force_land force_land
 ```
-Now, if the drone starts to fly, when it reaches an altitude greater than **20m**, it will land, but if you retake the control and make it go up and violate the threshold again, it will never reactivate the emergency and, therefore, it will hold its position.
-### Bag play
+Now, if the drone starts to fly, when it reaches an altitude greater than **20m**, it will land, but if you retake the control and make it go up and violate the threshold again, it will never reactivate the emergency anymore and, therefore, it will hold its position.
+### Bag File
 To visualize the result recorded in the bag file:
-* build the the package of the node devoted to re-publish the z coordinate with ENU convention and then run it:
+* build the the package of the node devoted to re-publish the z coordinate with ENU convention and run it:
 ```sh
 colcon build --packages-select enu_publisher
 . install/setup.bash
@@ -51,3 +51,4 @@ ros2 run rqt_plot rqt_plot
 ```sh
 ros2 bag play fyd_subset/
 ```
+
