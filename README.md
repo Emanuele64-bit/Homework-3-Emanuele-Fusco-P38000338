@@ -25,3 +25,19 @@ Build all the need packages:
 colcon build --packages-select px4_msgs force_land
 . install/setup.bash
 ```
+Run the node:
+```sh
+ros2 run force_land force_land
+```
+Now, if the drone reaches an altitude greater than 20m, it will go down but if you retake the control it will never reactivate the emergency.
+### Bag play
+To visualize the plot of the recored scene, build the the package of the node devoted to re-publishing ENU z coordinate and then run it:
+```sh
+colcon build --packages-select enu_publisher
+. install/setup.bash
+ros2 run enu_publisher enu_publisher_node
+```
+In another terminal, run `rqt_plot`:
+```sh
+ros2 run rqt_plot rqt_plot
+```
