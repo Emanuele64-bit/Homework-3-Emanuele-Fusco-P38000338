@@ -37,17 +37,18 @@ ros2 run force_land force_land
 Now, if the drone starts to fly, when it reaches an altitude greater than **20m**, it will land, but if you retake the control and make it go up and violate the threshold again, it will never reactivate the emergency anymore and, therefore, it will hold its position.
 ### Bag File
 To visualize the result recorded in the bag file:
-* build the the package of the node devoted to re-publish the z coordinate with ENU convention and run it:
+1. build the the package of the node devoted to re-publish the z coordinate with ENU convention and run it:
 ```sh
 colcon build --packages-select enu_publisher
 . install/setup.bash
 ros2 run enu_publisher enu_publisher_node
 ```
-* in another terminal, run `rqt_plot` as shown below:
+2. in another terminal, run `rqt_plot` as shown below:
 ```sh
 ros2 run rqt_plot rqt_plot
 ```
-* Add `/ENU_z/data` and `/fmu/out/manual_control_setpoint/throttle` in the plot and play the bag in a new terminal as follows:
+3. add `/ENU_z/data` and `/fmu/out/manual_control_setpoint/throttle` in the plot;
+4. play the bag in a new terminal as follows:
 ```sh
 ros2 bag play fyd_subset/
 ```
