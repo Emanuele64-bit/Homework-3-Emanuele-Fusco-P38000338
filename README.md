@@ -41,3 +41,7 @@ In another terminal, run `rqt_plot`:
 ```sh
 ros2 run rqt_plot rqt_plot
 ```
+Select `/ENU_z/data` and `/fmu/out/manual_control_setpoint/throttle` and play the bag in another terminal:
+```sh
+ros2 bag play fyd_subset/
+```
