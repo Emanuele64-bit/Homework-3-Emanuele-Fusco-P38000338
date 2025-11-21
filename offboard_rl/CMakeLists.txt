@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(force_land)
+project(offboard_rl)
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
@@ -21,17 +21,27 @@ find_package(px4_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(Boost REQUIRED COMPONENTS system filesystem thread)
 find_package(std_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(eigen3_cmake_module REQUIRED)
+find_package(Eigen3)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 
 include_directories(include)
 
-add_executable(force_land src/force_land_node.cpp)
-ament_target_dependencies(force_land rclcpp px4_msgs Boost)
+add_executable(go_to_point src/go_to_point.cpp)
+ament_target_dependencies(go_to_point rclcpp px4_msgs Boost geometry_msgs Eigen3)
 install(TARGETS 
-  force_land 
+  go_to_point
   DESTINATION lib/${PROJECT_NAME})
+
+add_executable(execute_trajectory src/execute_trajectory.cpp)
+ament_target_dependencies(execute_trajectory rclcpp rclcpp px4_msgs Boost geometry_msgs Eigen3)
+install(TARGETS
+  execute_trajectory
+  DESTINATION lib/${PROJECT_NAME})
+
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
