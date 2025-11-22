@@ -35,11 +35,11 @@ ament_target_dependencies(go_to_point rclcpp px4_msgs Boost geometry_msgs Eigen3
 install(TARGETS 
   go_to_point
   DESTINATION lib/${PROJECT_NAME})
-
-add_executable(execute_trajectory src/execute_trajectory.cpp)
-ament_target_dependencies(execute_trajectory rclcpp rclcpp px4_msgs Boost geometry_msgs Eigen3)
-install(TARGETS
-  execute_trajectory
+  
+add_executable(trajectory_planner src/trajectory_planner.cpp)
+ament_target_dependencies(trajectory_planner rclcpp px4_msgs Boost geometry_msgs Eigen3)
+install(TARGETS 
+  trajectory_planner
   DESTINATION lib/${PROJECT_NAME})
 
 
