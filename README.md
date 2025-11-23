@@ -13,12 +13,19 @@ Run the new container and navigate to the **PX4** folder. Therefore, execute the
 make px4_sitl gz_fyd
 ```
 Once it is spawned, right click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
-Open a new terminal, launch **QGroundControl** and wait until the drone shows as **Ready to Fly**.
-Then, in the PX4 terminal we started, i.e. the first terminal, write:
+Open a new terminal, launch **QGroundControl** with:
 ```sh
+.\QGroundControl-x86_64.AppImage
+```
+and wait until the drone shows as **Ready to Fly**.
+Then, in the PX4 terminal, i.e. the one we started at the beginning, write:
+```pxh
 commander takeoff
 ```
-to make the drone fly and go around the map.
+to make the drone fly and go around the map. While the drone is flying, if you want it to land:
+```pxh
+commander land
+```
 
 ## Force land
 Build all the needed packages in a new terminal connected to the container:
