@@ -7,11 +7,12 @@
 
 :construction_worker: **Giacomo Ricco**, *P380000354*
 
-## Fly your drone
-Run the new container and navigate to the **PX4** folder. Therefore, execute the following command to spawn the drone **fyd** (**f**ly **y**our **d**rone) in **Gazebo**:
+## Fly Your Drone
+Run the new container and navigate to the **PX4** folder. Therefore, execute the following command to spawn the drone **fyd** in **Gazebo**:
 ```sh
 make px4_sitl gz_fyd
 ```
+Once it is spawned, right click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
 Open a new terminal, launch **QGroundControl** and wait until the drone shows as **Ready to Fly**.
 Then, in the PX4 terminal we started, i.e. the first terminal, write:
 ```sh
@@ -25,19 +26,19 @@ Build all the needed packages in a new terminal connected to the container:
 colcon build --packages-select px4_msgs force_land
 . install/setup.bash
 ```
-In an another terminal connected to the container, go inside `/ros2_ws/src` and create the bridge with:
+In an another terminal connected to the container, go inside the folder containing `DDS_run.sh` and create the bridge with:
 ```sh
 . DDS_run.sh
 ```
-Start a new simulation as seen before with the drone **Ready to Fly** on the ground and, by opening another shell connected to the container, run the following node:
+Start a new simulation as seen before with the drone **Ready to Fly** on the ground and, by opening another shell connected to the container, source the workspace and run the `force_land` node:
 ```sh
 . install/setup.bash
 ros2 run force_land force_land
 ```
 Now, if the drone starts to fly, when it reaches an altitude greater than **20m**, it will execute the landing operation, but if you retake the control and make it go up and violate the threshold again, it will never reactivate the emergency and, therefore, it will hold its position when released.
 ### Bag File
-To visualize the result recorded in the bag file:
-1. build the the package of the node devoted to re-publish the z coordinate with ENU convention and run it:
+To visualize the result recorded in the bag file, go inside the `/ros2_ws` folder and:
+1. build the the package of the node devoted to re-publish the `z` coordinate with **ENU** convention. Hence, run it:
 >```sh
 >colcon build --packages-select enu_publisher
 >. install/setup.bash
@@ -54,7 +55,7 @@ To visualize the result recorded in the bag file:
 >```
 
 ## Trajectory set point
-Inside a new terminal connected to the container, build the `offboard_rl` package inside the `\ros2_ws` folder:
+Inside a new terminal connected to the container, build the `offboard_rl` package inside the `/ros2_ws` folder:
 ```sh
 colcon build --packages-select offboard_rl
 . install/setup.bash
@@ -71,9 +72,9 @@ Open a new terminal connected to the container, and run `plotjuggler`:
 ```sh
 ros2 run plotjuggler plotjuggler
 ```
-Inside the application click on `Start` button on the left side and add the topic `\fmu\out\vehicle_local_position`. After selecting `Ok`, it will appear inside the `Timeseries List`. Write `100`s inside the `Buffer` size and run the trajectory again as seen before. Once the trajectory is completed check the box of `CSV Exporter`: it will open a new window where you have to select `first` and `last` as `Start time` and `End time` namely. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` in the `\plot` folder.
-We added the `\scripts` folder inside the `\offboard_rl` package: this contains the python script we use to plot the trajectory recorded in the `data.csv` file.
-Hence, close `plotjuggler`, go inside `\scripts` and execute:
+Inside the application click on `Start` button on the left side and add the topic `/fmu/out/vehicle_local_position`. After selecting `Ok`, it will appear inside the `Timeseries List`. Write `100`s inside the `Buffer` size and run the trajectory again as seen before. Once the trajectory is completed check the box of `CSV Exporter`: it will open a new window where you have to select `first` and `last` as `Start time` and `End time` namely. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` in the `/plot` folder.
+We added the `/scripts` folder inside the `/offboard_rl` package: this contains the python script we use to plot the trajectory recorded in the `data.csv` file.
+Hence, close `plotjuggler`, go inside `/scripts` and execute:
 ```sh
 python3 plot_node.py
 ```
