@@ -86,7 +86,7 @@ Hence, close `plotjuggler`, go inside `/scripts` and execute:
 python3 plot_node.py
 ```
 It should display the pentagon in the **xy** plane.
->:mag: **Note:** The node requires the `pandas` Python library: if it is not installed, use:
+>:mag: **Note:** The node requires the `pandas` Python library. If it is not installed, use:
 >```sh 
 >pip install pandas
 >```
