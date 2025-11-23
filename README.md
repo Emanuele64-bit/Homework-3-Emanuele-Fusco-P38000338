@@ -18,11 +18,11 @@ Open a new terminal, launch **QGroundControl** with:
 .\QGroundControl-x86_64.AppImage
 ```
 and wait until the drone shows as **Ready to Fly**.
-Then, in the PX4 terminal, i.e. the one we started at the beginning, write:
+to make the drone fly and able to go around the map, in the PX4 terminal, i.e. the one we started at the beginning, write:
 ```pxh
 commander takeoff
 ```
-to make the drone fly and go around the map. While the drone is flying, if you want it to land:
+While the drone is flying, if you want it to land, write:
 ```pxh
 commander land
 ```
