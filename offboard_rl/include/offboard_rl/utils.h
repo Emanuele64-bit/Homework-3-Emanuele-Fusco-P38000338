@@ -11,6 +11,12 @@ using namespace Eigen;
  
 
 namespace utilities{ 
+	// Added
+	inline double wrap(double ang) {
+		while (ang > M_PI) ang -= 2*M_PI;
+		while (ang < -M_PI) ang += 2*M_PI;
+		return ang;
+	}
 
 
 	inline double angleError(double target, double actual){
