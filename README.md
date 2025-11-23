@@ -12,23 +12,23 @@ Run the new container and navigate to the **PX4** folder. Therefore, execute the
 ```sh
 make px4_sitl gz_fyd
 ```
-Once it is spawned, right click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
+Once it has spawned, right-click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
 Open a new terminal, launch **QGroundControl** with:
 ```sh
 .\QGroundControl-x86_64.AppImage
 ```
 and wait until the drone shows as **Ready to Fly**.
-to make the drone fly and able to go around the map, in the PX4 terminal, i.e. the one we started at the beginning, write:
+To make the drone take off and fly around the map, go back to the PX4 terminal (the one started at the beginning) and write:
 ```pxh
 commander takeoff
 ```
-While the drone is flying, if you want it to land, write:
+While the drone is flying, if you want it to land, type:
 ```pxh
 commander land
 ```
 
 ## Force land
-Build all the needed packages in a new terminal connected to the container:
+Build all the required packages in a new terminal connected to the container:
 ```sh
 colcon build --packages-select px4_msgs force_land
 . install/setup.bash
@@ -37,15 +37,15 @@ In an another terminal connected to the container, go inside the folder containi
 ```sh
 . DDS_run.sh
 ```
-Start a new simulation as seen before with the drone **Ready to Fly** on the ground and, by opening another shell connected to the container, source the workspace and run the `force_land` node:
+Start a new simulation as seen before, with the drone **Ready to Fly** on the ground. Then, in another shell connected to the container, source the workspace and run the `force_land` node:
 ```sh
 . install/setup.bash
 ros2 run force_land force_land
 ```
-Now, if the drone starts to fly, when it reaches an altitude greater than **20m**, it will execute the landing operation, but if you retake the control and make it go up and violate the threshold again, it will never reactivate the emergency and, therefore, it will hold its position when released.
+Now, if the drone starts flying and reaches an altitude greater than **20 m**, it will automatically execute a landing procedure. However, if you take manual control, climb above the threshold again, and then release control, the emergency will not be reactivated: the drone will simply hold its position.
 ### Bag File
 To visualize the result recorded in the bag file, go inside the `/ros2_ws` folder and:
-1. build the the package of the node devoted to re-publish the `z` coordinate with **ENU** convention. Hence, run it:
+1. build the the package of the node devoted to re-publish the `z` coordinate with **ENU** convention, and then run it:
 >```sh
 >colcon build --packages-select enu_publisher
 >. install/setup.bash
@@ -71,22 +71,22 @@ Restart the simulation again with the bridge activated through the `DDS_run.sh` 
 ```
 ros2 run offboard_rl trajectory_planner
 ```
->:mag: **Note:** Before starting this node, be sure that the drone is **Ready To Fly** and the `uxrce_dds_client` has created the topics successfully.
+>:mag: **Note:** Before starting this node, be sure that the drone is **Ready To Fly** and the `uxrce_dds_client` has successfully created all the topics.
 
-While the trajectory is executed, you should see the drone going up by **5m** and drawing a pentagon on the **xy** plane. It can be clearly seen through the `QGroundControl` application by means of a map's zoom. Inside the report you can find the link to the video we made.
+While the trajectory is executed, the drone should climb to **5m** and draw a pentagon on the **xy** plane. It can be clearly seen through the `QGroundControl` application by means of a map's zoom. Inside the report you can find the link to the video we made.
 ### XY plane plot
 Open a new terminal connected to the container, and run `plotjuggler`:
 ```sh
 ros2 run plotjuggler plotjuggler
 ```
-Inside the application click on `Start` button on the left side and add the topic `/fmu/out/vehicle_local_position`. After selecting `Ok`, it will appear inside the `Timeseries List`. Write `100` inside the `Buffer` size and run the trajectory again as seen before. Once the trajectory is completed, check the box of `CSV Exporter`: it will open a new window where you have to select `first` and `last` as `Start time` and `End time` namely. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` inside the `/plot` folder.
-We added the `/scripts` folder inside the `/offboard_rl` package: this contains the python script we used to plot the trajectory recorded in the `data.csv` file that you can also find in this repository.
+Inside the application click on `Start` button on the left side and add the topic `/fmu/out/vehicle_local_position`. After selecting `Ok`, it will appear inside the `Timeseries List`. Set the `Buffer` size to `100` and re-run the trajectory as seen before. Once the trajectory is complete, check the `CSV Exporter` box: a new window will be opened. Select `first` and `last` as `Start time` and `End time`, respectively. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` inside the `/plot` folder.
+We added the `/scripts` folder inside the `/offboard_rl` package: this contains the Python script we used to plot the trajectory recorded in the `data.csv` file (also included in this repository).
 Hence, close `plotjuggler`, go inside `/scripts` and execute:
 ```sh
 python3 plot_node.py
 ```
 It should display the pentagon in the **xy** plane.
->:mag: **Note:** The node requires the `pandas` python library: if you have no module like this, install it with the following command:
+>:mag: **Note:** The node requires the `pandas` Python library: if it is not installed, use:
 >```sh 
 >pip install pandas
 >```
