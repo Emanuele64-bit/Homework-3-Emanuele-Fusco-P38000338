@@ -79,14 +79,14 @@ Open a new terminal connected to the container, and run `plotjuggler`:
 ```sh
 ros2 run plotjuggler plotjuggler
 ```
-Inside the application click on `Start` button on the left side and add the topic `/fmu/out/vehicle_local_position`. After selecting `Ok`, it will appear inside the `Timeseries List`. Write `100`s inside the `Buffer` size and run the trajectory again as seen before. Once the trajectory is completed check the box of `CSV Exporter`: it will open a new window where you have to select `first` and `last` as `Start time` and `End time` namely. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` in the `/plot` folder.
-We added the `/scripts` folder inside the `/offboard_rl` package: this contains the python script we use to plot the trajectory recorded in the `data.csv` file.
+Inside the application click on `Start` button on the left side and add the topic `/fmu/out/vehicle_local_position`. After selecting `Ok`, it will appear inside the `Timeseries List`. Write `100` inside the `Buffer` size and run the trajectory again as seen before. Once the trajectory is completed, check the box of `CSV Exporter`: it will open a new window where you have to select `first` and `last` as `Start time` and `End time` namely. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` inside the `/plot` folder.
+We added the `/scripts` folder inside the `/offboard_rl` package: this contains the python script we used to plot the trajectory recorded in the `data.csv` file that you can also find in this repository.
 Hence, close `plotjuggler`, go inside `/scripts` and execute:
 ```sh
 python3 plot_node.py
 ```
 It should display the pentagon in the **xy** plane.
->:mag: **Note:** The node requires the `pandas` python library. If you have no module like this, install it with the following command:
+>:mag: **Note:** The node requires the `pandas` python library: if you have no module like this, install it with the following command:
 >```sh 
 >pip install pandas
 >```
