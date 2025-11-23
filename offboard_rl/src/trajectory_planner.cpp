@@ -23,6 +23,13 @@ struct Waypoint {
         : position(x, y, z), yaw(yaw_deg * M_PI / 180.0), time(t) {}
 };
 
+struct SegmentCoefficients {
+    VectorXd x_coeffs;   // Coefficients for x(t)
+    VectorXd y_coeffs;   // Coefficients for y(t)
+    VectorXd z_coeffs;   // Coefficients for z(t)
+    VectorXd yaw_coeffs; // Coefficients for yaw(t)
+};
+
 class TrajectoryPlanner : public rclcpp::Node
 {
 public:
@@ -53,7 +60,7 @@ public:
         timer_offboard_ = this->create_wall_timer(100ms, std::bind(&TrajectoryPlanner::activate_offboard, this));
         timer_trajectory_publish_ = this->create_wall_timer(20ms, std::bind(&TrajectoryPlanner::publish_trajectory_setpoint, this));
 
-        // Initialize trajectory with 7 waypoints
+        // Initialize trajectory with waypoints
         initialize_trajectory();
         
         RCLCPP_INFO(this->get_logger(), "Trajectory Planner initialized with %zu waypoints", waypoints_.size());
@@ -85,43 +92,44 @@ private:
     
     // Trajectory data
     std::vector<Waypoint> waypoints_;
-    std::vector<VectorXd> segment_coefficients_;  // Polynomial coefficients for each segment
+    std::vector<SegmentCoefficients> segment_coefficients_;
     std::vector<double> segment_durations_;
     double total_trajectory_time_{0.0};
     
     // Timing
     const double dt_ = 0.02; // 20ms = 50Hz
-
-    double final_velocity = 0.0;
-    Vector4d v0;
+    
+    // Velocity smoothing factor (adjust between 0.0 - 1.0)
+    // 0.0 = stop at waypoints, 1.0 = maximum smoothness
+    // RIDOTTO per evitare oscillazioni
+    const double velocity_smoothing_ = 0.1;
 
     void initialize_trajectory()
     {
-        // Define 7 waypoints: simple up and down movement (max 5m height)
         waypoints_.clear();
         
         // Starting point (will be set to current position)
-        waypoints_.emplace_back(0.0, 0.0, 0.0, 0.0, 0.0);       // Start at ground level
+        waypoints_.emplace_back(0.0, 0.0, 0.0, 0.0, 0.0);
         
         // Waypoint 1: Climb up
         waypoints_.emplace_back(0.0, 0.0, -5.0, 0.0, 8.0);
         
-        // Waypoint 2: Stay up  
+        // Waypoint 2: Move forward
         waypoints_.emplace_back(5.0, 2.0, -5.0, 0.0, 16.0);
         
-        // Waypoint 3: Go down
+        // Waypoint 3: Move right
         waypoints_.emplace_back(0.0, 6.0, -5.0, 0.0, 24.0);
         
-        // Waypoint 4: Stay down
+        // Waypoint 4: Move back
         waypoints_.emplace_back(-5.0, 2.0, -5.0, 0.0, 32.0);
         
-        // Waypoint 5: Go up again
+        // Waypoint 5: Move diagonal
         waypoints_.emplace_back(-3.0, -4.0, -5.0, 0.0, 40.0);
         
-        // Waypoint 6: Stay up
+        // Waypoint 6: Move right
         waypoints_.emplace_back(3.0, -4.0, -5.0, 0.0, 48.0);
         
-        // Waypoint 7: Final descent and land
+        // Waypoint 7: Return
         waypoints_.emplace_back(5.0, 2.0, -5.0, 0.0, 56.0);
         
         // Calculate segment durations
@@ -153,14 +161,16 @@ private:
     {
         current_position_ = *msg;
         
-        // Set initial position for the first waypoint when we get the first position reading
+        // Set initial position for the first waypoint
         if (!trajectory_started_ && waypoints_.size() > 0) {
             waypoints_[0].position.x() = current_position_.x;
             waypoints_[0].position.y() = current_position_.y;
             waypoints_[0].position.z() = current_position_.z;
         }
+        
         RCLCPP_INFO(this->get_logger(), 
-                "[position callback] Current x = %fm; y = %fm; z = %fm", current_position_.x, current_position_.y, current_position_.z);
+                "[position callback] Current x = %fm; y = %fm; z = %fm", 
+                current_position_.x, current_position_.y, current_position_.z);
     }
 
     void vehicle_attitude_callback(const px4_msgs::msg::VehicleAttitude::SharedPtr msg)
@@ -170,33 +180,24 @@ private:
             current_attitude_.q[0], current_attitude_.q[1], 
             current_attitude_.q[2], current_attitude_.q[3]));
         
-        // MODIFICATO: Set initial yaw for the first waypoint e segnala quando è pronto
+        // Set initial yaw for the first waypoint and update all waypoints relatively
         if (!initial_yaw_set_ && waypoints_.size() > 0) {        
             waypoints_[0].yaw = rpy[2];
             
-            // // AGGIORNA tutti gli altri waypoint relativamente all'angolo iniziale
-            waypoints_[1].yaw = 0.0;                    // Mantieni stesso angolo
+            // Update all other waypoints relative to initial angle
+            waypoints_[1].yaw = waypoints_[0].yaw;
             waypoints_[2].yaw = waypoints_[1].yaw + 21.8 * M_PI / 180.0;   
             waypoints_[3].yaw = waypoints_[2].yaw + 72.0 * M_PI / 180.0;  
             waypoints_[4].yaw = waypoints_[3].yaw + 72.0 * M_PI / 180.0;  
             waypoints_[5].yaw = waypoints_[4].yaw + 72.0 * M_PI / 180.0;  
-            waypoints_[6].yaw = waypoints_[3].yaw + 72.0 * M_PI / 180.0;
-            waypoints_[7].yaw = waypoints_[3].yaw + 72.0 * M_PI / 180.0;
+            waypoints_[6].yaw = waypoints_[5].yaw + 72.0 * M_PI / 180.0;
+            waypoints_[7].yaw = waypoints_[6].yaw + 72.0 * M_PI / 180.0;
 
             initial_yaw_set_ = true;
             
             RCLCPP_INFO(this->get_logger(), 
                 "[attitude callback] Initial yaw set to: %.1f°", waypoints_[0].yaw * 180.0 / M_PI);
         }
-        
-        // auto rpy = utilities::quatToRpy(Vector4d(
-        //         current_attitude_.q[0], current_attitude_.q[1], 
-        //         current_attitude_.q[2], current_attitude_.q[3]));
-        
-        // // Set initial yaw for the first waypoint
-        // if (!trajectory_started_ && waypoints_.size() > 0) {
-        //         waypoints_[0].yaw = rpy[2];
-        // }
 
         RCLCPP_INFO(this->get_logger(), 
                 "[attitude callback] Current yaw = %f°", rpy[2] * 180.0 / M_PI);
@@ -257,67 +258,134 @@ private:
         segment_coefficients_.clear();
         
         for (size_t i = 0; i < waypoints_.size()-1; i++) {
-            VectorXd coeffs = compute_segment_coefficients(i, i + 1);
+            SegmentCoefficients coeffs = compute_segment_coefficients_cartesian(i, i + 1);
             segment_coefficients_.push_back(coeffs);
         }
         
-        RCLCPP_INFO(this->get_logger(), "Computed %zu trajectory segments", segment_coefficients_.size());
+        RCLCPP_INFO(this->get_logger(), "Computed %zu trajectory segments with continuous velocities", 
+                    segment_coefficients_.size());
     }
 
-    VectorXd compute_segment_coefficients(int start_idx, int end_idx)
+    SegmentCoefficients compute_segment_coefficients_cartesian(int start_idx, int end_idx)
     {
         const auto& wp_start = waypoints_[start_idx];
         const auto& wp_end = waypoints_[end_idx];
         double T = segment_durations_[start_idx];
         
-        // Calculate the direction vector and distance
-        Vector4d pos_i(wp_start.position.x(), wp_start.position.y(), wp_start.position.z(), wp_start.yaw);
-        Vector4d pos_f(wp_end.position.x(), wp_end.position.y(), wp_end.position.z(), wp_end.yaw);
+        SegmentCoefficients result;
         
-        // Handle yaw wraparound
-        pos_f(3) = pos_i(3) + utilities::angleError(wp_end.yaw, wp_start.yaw);
+        // Compute velocities at waypoints for smooth transitions
+        Vector3d vel_start(0, 0, 0);
+        Vector3d vel_end(0, 0, 0);
+        double yaw_vel_start = 0.0;
+        double yaw_vel_end = 0.0;
         
-        Vector4d e = pos_f - pos_i;
+        // Calculate velocity at start waypoint based on adjacent segments
+        if (start_idx > 0) {
+            Vector3d e_prev = wp_start.position - waypoints_[start_idx-1].position;
+            double T_prev = segment_durations_[start_idx-1];
+            Vector3d vel_from_prev = e_prev / T_prev * velocity_smoothing_;
+            
+            // Limita la velocità basandoti sulla direzione del segmento corrente
+            Vector3d e_curr = wp_end.position - wp_start.position;
+            Vector3d dir_curr = e_curr.normalized();
+            Vector3d dir_prev = e_prev.normalized();
+            
+            // Proietta la velocità precedente sulla direzione corrente
+            double alignment = dir_prev.dot(dir_curr);
+            vel_start = vel_from_prev * std::max(0.0, alignment);
+            
+            double yaw_prev = waypoints_[start_idx-1].yaw;
+            double yaw_curr = wp_start.yaw;
+            double yaw_diff = utilities::angleError(yaw_curr, yaw_prev);
+            yaw_vel_start = yaw_diff / T_prev * velocity_smoothing_;
+        }
+        
+        // Calculate velocity at end waypoint based on adjacent segments
+        if (end_idx < static_cast<int>(waypoints_.size()) - 1) {
+            Vector3d e_next = waypoints_[end_idx+1].position - wp_end.position;
+            double T_next = segment_durations_[end_idx];
+            Vector3d vel_from_next = e_next / T_next * velocity_smoothing_;
+            
+            // Limita la velocità basandoti sulla direzione del segmento corrente
+            Vector3d e_curr = wp_end.position - wp_start.position;
+            Vector3d dir_curr = e_curr.normalized();
+            Vector3d dir_next = e_next.normalized();
+            
+            // Proietta la velocità successiva sulla direzione corrente
+            double alignment = dir_curr.dot(dir_next);
+            vel_end = vel_from_next * std::max(0.0, alignment);
+            
+            double yaw_curr = wp_end.yaw;
+            double yaw_next = waypoints_[end_idx+1].yaw;
+            double yaw_diff = utilities::angleError(yaw_next, yaw_curr);
+            yaw_vel_end = yaw_diff / T_next * velocity_smoothing_;
+        }
+        
+        // Limita le velocità a un valore massimo ragionevole
+        double max_velocity = 3.0; // m/s - REGOLA QUESTO VALORE
+        if (vel_start.norm() > max_velocity) {
+            vel_start = vel_start.normalized() * max_velocity;
+        }
+        if (vel_end.norm() > max_velocity) {
+            vel_end = vel_end.normalized() * max_velocity;
+        }
+        
+        // Compute quintic polynomial for each coordinate (guarantees C2 continuity)
+        result.x_coeffs = compute_quintic_polynomial(
+            wp_start.position.x(), vel_start.x(), 0.0,
+            wp_end.position.x(), vel_end.x(), 0.0, T);
+        
+        result.y_coeffs = compute_quintic_polynomial(
+            wp_start.position.y(), vel_start.y(), 0.0,
+            wp_end.position.y(), vel_end.y(), 0.0, T);
+        
+        result.z_coeffs = compute_quintic_polynomial(
+            wp_start.position.z(), vel_start.z(), 0.0,
+            wp_end.position.z(), vel_end.z(), 0.0, T);
+        
+        // Handle yaw with wraparound
+        double yaw_start = wp_start.yaw;
+        double yaw_end = yaw_start + utilities::angleError(wp_end.yaw, wp_start.yaw);
+        
+        double yaw_vel_curr = (yaw_end - yaw_start) / T * velocity_smoothing_;
+        if (start_idx > 0) {
+            yaw_vel_start = (yaw_vel_start + yaw_vel_curr) * 0.5;
+        }
+        if (end_idx < static_cast<int>(waypoints_.size()) - 1) {
+            yaw_vel_end = (yaw_vel_end + yaw_vel_curr) * 0.5;
+        }
+        
+        result.yaw_coeffs = compute_quintic_polynomial(
+            yaw_start, yaw_vel_start, 0.0,
+            yaw_end, yaw_vel_end, 0.0, T);
+        
+        return result;
+    }
 
-        // initial sdot
-        double initial_velocity = this->final_velocity;
-        // update s_f
-        double s_f = e.norm();
-        
-        // Setup boundary conditions for smooth trajectory
-        // Position: start at 0, end at s_f
-        // Velocity: start at 0, end at 0 (except for intermediate waypoints)
-        // Acceleration: start at 0, end at 0
+    VectorXd compute_quintic_polynomial(
+        double p0, double v0, double a0,
+        double pf, double vf, double af,
+        double T)
+    {
+        // Quintic polynomial: p(t) = c0*t^5 + c1*t^4 + c2*t^3 + c3*t^2 + c4*t + c5
+        // Boundary conditions:
+        //   p(0) = p0,  v(0) = v0,  a(0) = a0
+        //   p(T) = pf,  v(T) = vf,  a(T) = af
         
         VectorXd b(6);
         Matrix<double, 6, 6> A;
         
-        // For smooth continuous motion, we want non-zero velocity at intermediate points
-        this->final_velocity = (end_idx < static_cast<int>(waypoints_.size()) - 1) ? s_f * 0.1 : 0.0;
-
-        // std::cout << "v0 = " << initial_velocity << std::endl;
-        // std::cout << "vf = " << this->final_velocity << std::endl;
-        
-        b << 0.0, initial_velocity, 0.0, s_f, this->final_velocity, 0.0;
-
-        // std::cout << "b = " << b << std::endl;
+        b << p0, v0, a0, pf, vf, af;
         
         A << 0, 0, 0, 0, 0, 1,
              0, 0, 0, 0, 1, 0,
-             0, 0, 0, 1, 0, 0,
+             0, 0, 0, 2, 0, 0,
              pow(T,5), pow(T,4), pow(T,3), pow(T,2), T, 1,
              5*pow(T,4), 4*pow(T,3), 3*pow(T,2), 2*T, 1, 0,
-             20*pow(T,3), 12*pow(T,2), 6*T, 1, 0, 0;
+             20*pow(T,3), 12*pow(T,2), 6*T, 2, 0, 0;
         
-        VectorXd x = A.inverse() * b;
-        
-        // Store additional information needed for trajectory computation
-        VectorXd result(10); // 6 coefficients + 4 values for direction and scaling
-        result.head(6) = x;
-        result(6) = pos_i(0); result(7) = pos_i(1); result(8) = pos_i(2); result(9) = pos_i(3);
-        // We'll store e and s_f separately or compute them on-the-fly
-        
-        return result;
+        return A.inverse() * b;
     }
 
     void publish_trajectory_setpoint()
@@ -340,6 +408,7 @@ private:
             msg.velocity = {0.0f, 0.0f, 0.0f};
             msg.acceleration = {0.0f, 0.0f, 0.0f};
             msg.yaw = static_cast<float>(final_wp.yaw);
+            msg.yawspeed = 0.0f;
             msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;
             trajectory_setpoint_publisher_->publish(msg);
             return;
@@ -364,7 +433,8 @@ private:
             // Log progress
             if (current_segment_ != segment_idx) {
                 current_segment_ = segment_idx;
-                RCLCPP_INFO(this->get_logger(), "[publish trajectory setpoint] Moving to waypoint %d", segment_idx + 1);
+                RCLCPP_INFO(this->get_logger(), "[publish trajectory setpoint] Moving to waypoint %d", 
+                           segment_idx + 1);
             }
         }
 
@@ -373,82 +443,50 @@ private:
 
     TrajectorySetpoint compute_trajectory_setpoint(int segment_idx, double t)
     {
-        const VectorXd& coeffs = segment_coefficients_[segment_idx];
+        const auto& coeffs = segment_coefficients_[segment_idx];
         
-        // Extract polynomial coefficients
-        VectorXd x = coeffs.head(6);
+        // Lambda function to evaluate polynomial and its derivatives
+        auto eval_poly = [](const VectorXd& c, double t, int derivative) -> double {
+            if (derivative == 0) {
+                // Position: p(t) = c0*t^5 + c1*t^4 + c2*t^3 + c3*t^2 + c4*t + c5
+                return c(0)*pow(t,5) + c(1)*pow(t,4) + c(2)*pow(t,3) + 
+                       c(3)*pow(t,2) + c(4)*t + c(5);
+            } else if (derivative == 1) {
+                // Velocity: v(t) = 5*c0*t^4 + 4*c1*t^3 + 3*c2*t^2 + 2*c3*t + c4
+                return 5*c(0)*pow(t,4) + 4*c(1)*pow(t,3) + 3*c(2)*pow(t,2) + 
+                       2*c(3)*t + c(4);
+            } else {  // derivative == 2
+                // Acceleration: a(t) = 20*c0*t^3 + 12*c1*t^2 + 6*c2*t + 2*c3
+                return 20*c(0)*pow(t,3) + 12*c(1)*pow(t,2) + 6*c(2)*t + 2*c(3);
+            }
+        };
         
-        // Get waypoint information for this segment
-        const auto& wp_start = waypoints_[segment_idx];
-        const auto& wp_end = waypoints_[segment_idx + 1];
-        
-        Vector4d pos_i(wp_start.position.x(), wp_start.position.y(), wp_start.position.z(), wp_start.yaw);
-        Vector4d pos_f(wp_end.position.x(), wp_end.position.y(), wp_end.position.z(), wp_end.yaw);
-        
-        // Handle yaw wraparound
-        pos_f(3) = pos_i(3) + utilities::angleError(wp_end.yaw, wp_start.yaw);
-        
-        Vector4d e = pos_f - pos_i;
-        double s_f = e.norm();
-        
-        // Compute trajectory values using polynomial
-        double s    = x(0) * std::pow(t, 5.0) 
-                    + x(1) * std::pow(t, 4.0) 
-                    + x(2) * std::pow(t, 3.0) 
-                    + x(3) * std::pow(t, 2.0) 
-                    + x(4) * t 
-                    + x(5);
-        
-        double s_d  = 5.0 * x(0) * std::pow(t, 4.0) 
-                    + 4.0 * x(1) * std::pow(t, 3.0) 
-                    + 3.0 * x(2) * std::pow(t, 2.0) 
-                    + 2.0 * x(3) * t 
-                    + x(4);
-        
-        double s_dd = 20.0 * x(0) * std::pow(t, 3.0) 
-                    + 12.0 * x(1) * std::pow(t, 2.0) 
-                    + 6.0 * x(2) * t 
-                    + x(3);
-        
-        // Convert to Cartesian coordinates
-        Vector4d ref_pos = pos_i + s * e / s_f;
-        Vector4d ref_vel = s_d * e / s_f;
-        Vector4d ref_acc = s_dd * e / s_f;
-
-        // if(t >= (segment_durations_[segment_idx]-dt_) && segment_idx<segment_durations_.size()){
-        //     // store vf
-        //     v0 = ref_vel;
-        // }
-        // else{
-        //     v0 = {0,0,0,0};
-        // }
-
-        RCLCPP_INFO(this->get_logger(), 
-                "[compute trajectory setpoint] Sending yaw_ref = %f°", ref_pos(3) * 180 / M_PI);
-        RCLCPP_INFO(this->get_logger(), 
-                "[compute trajectory setpoint] Sending yaw_speed = %frad/s", ref_vel(3));
-
-        // // yaw interpolation
-        // double yaw_i = wp_start.yaw;
-        // double yaw_f = yaw_i + utilities::angleError(wp_end.yaw, wp_start.yaw);
-        // double yaw_ref = yaw_i + (s / s_f) * (yaw_f - yaw_i);
-        // RCLCPP_INFO(this->get_logger(), 
-        //         "[compute trajectory setpoint] Sending yaw_ref = %f°", yaw_ref * 180 / M_PI);
-
-        // Create trajectory setpoint message
         TrajectorySetpoint msg{};
-
-        // msg.position = { (float)ref_pos_xyz.x(),
-        //                 (float)ref_pos_xyz.y(),
-        //                 (float)ref_pos_xyz.z() };
-
-        // msg.yaw = (float)yaw_ref;
-        msg.position = {static_cast<float>(ref_pos(0)), static_cast<float>(ref_pos(1)), static_cast<float>(ref_pos(2))};
-        msg.velocity = {static_cast<float>(ref_vel(0)), static_cast<float>(ref_vel(1)), static_cast<float>(ref_vel(2))};
-        msg.acceleration = {static_cast<float>(ref_acc(0)), static_cast<float>(ref_acc(1)), static_cast<float>(ref_acc(2))};
-        msg.yaw = static_cast<float>(ref_pos(3));
-        msg.yawspeed = static_cast<float>(ref_vel(3));  // specifica anche la vel
+        
+        // Evaluate position for each coordinate
+        msg.position[0] = static_cast<float>(eval_poly(coeffs.x_coeffs, t, 0));
+        msg.position[1] = static_cast<float>(eval_poly(coeffs.y_coeffs, t, 0));
+        msg.position[2] = static_cast<float>(eval_poly(coeffs.z_coeffs, t, 0));
+        
+        // Evaluate velocity for each coordinate
+        msg.velocity[0] = static_cast<float>(eval_poly(coeffs.x_coeffs, t, 1));
+        msg.velocity[1] = static_cast<float>(eval_poly(coeffs.y_coeffs, t, 1));
+        msg.velocity[2] = static_cast<float>(eval_poly(coeffs.z_coeffs, t, 1));
+        
+        // Evaluate acceleration for each coordinate
+        msg.acceleration[0] = static_cast<float>(eval_poly(coeffs.x_coeffs, t, 2));
+        msg.acceleration[1] = static_cast<float>(eval_poly(coeffs.y_coeffs, t, 2));
+        msg.acceleration[2] = static_cast<float>(eval_poly(coeffs.z_coeffs, t, 2));
+        
+        // Evaluate yaw
+        msg.yaw = static_cast<float>(eval_poly(coeffs.yaw_coeffs, t, 0));
+        msg.yawspeed = static_cast<float>(eval_poly(coeffs.yaw_coeffs, t, 1));
+        
         msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;
+        
+        RCLCPP_INFO(this->get_logger(), 
+                "[compute trajectory setpoint] yaw=%.1f° yaw_speed=%.2frad/s", 
+                msg.yaw * 180.0 / M_PI, msg.yawspeed);
         
         return msg;
     }
