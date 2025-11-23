@@ -71,7 +71,7 @@ Restart the simulation again with the bridge activated through the `DDS_run.sh` 
 ```
 ros2 run offboard_rl trajectory_planner
 ```
->:mag: **Note:** Be sure that the drone is **Ready To Fly** and the `uxrce_dds_client` has created the topics successfully.
+>:mag: **Note:** Before starting this node, be sure that the drone is **Ready To Fly** and the `uxrce_dds_client` has created the topics successfully.
 
 While the trajectory is executed, you should see the drone going up by **5m** and drawing a pentagon on the **xy** plane. It can be clearly seen through the `QGroundControl` application by means of a map's zoom. Inside the report you can find the link to the video we made.
 ### XY plane plot
