@@ -1,0 +1,129 @@
+#!/bin/sh
+#
+# @name Gazebo gz_fyd
+#
+# @type Quadrotor
+#
+
+. ${R}etc/init.d/rc.mc_defaults
+
+PX4_SIMULATOR=${PX4_SIMULATOR:=gz}
+PX4_GZ_WORLD=${PX4_GZ_WORLD:=default}
+PX4_SIM_MODEL=${PX4_SIM_MODEL:=gz_fyd}
+
+param set-default SIM_GZ_EN 1
+
+# Control Allocation
+param set-default CA_AIRFRAME 0
+param set-default CA_ROTOR_COUNT 4
+
+# Motor positions (X configuration come x500 originale)
+param set-default CA_ROTOR0_PX 0.13
+param set-default CA_ROTOR0_PY 0.22
+param set-default CA_ROTOR0_KM  0.05
+
+param set-default CA_ROTOR1_PX -0.13
+param set-default CA_ROTOR1_PY -0.20
+param set-default CA_ROTOR1_KM  0.05
+
+param set-default CA_ROTOR2_PX 0.13
+param set-default CA_ROTOR2_PY -0.22
+param set-default CA_ROTOR2_KM -0.05
+
+param set-default CA_ROTOR3_PX -0.13
+param set-default CA_ROTOR3_PY 0.20
+param set-default CA_ROTOR3_KM -0.05
+
+# Motor mapping for Gazebo
+param set-default SIM_GZ_EC_FUNC1 101
+param set-default SIM_GZ_EC_FUNC2 102
+param set-default SIM_GZ_EC_FUNC3 103
+param set-default SIM_GZ_EC_FUNC4 104
+
+# Motor PWM limits
+param set-default SIM_GZ_EC_MIN1 150
+param set-default SIM_GZ_EC_MIN2 150
+param set-default SIM_GZ_EC_MIN3 150
+param set-default SIM_GZ_EC_MIN4 150
+
+param set-default SIM_GZ_EC_MAX1 1000
+param set-default SIM_GZ_EC_MAX2 1000
+param set-default SIM_GZ_EC_MAX3 1000
+param set-default SIM_GZ_EC_MAX4 1000
+
+param set-default MPC_THR_HOVER 0.60
+param set-default NAV_DLL_ACT 2
+
+# FINE PARAMETRI ROSSO
+
+# PARAMETRI IA:
+
+# param set-default SIM_GZ_EC_MAX1 1000
+# param set-default SIM_GZ_EC_MAX2 1000
+# param set-default SIM_GZ_EC_MAX3 1000
+# param set-default SIM_GZ_EC_MAX4 1000
+
+# # Flight parameters optimized for 1.5kg quadcopter
+# param set-default MPC_THR_HOVER 0.65
+
+# # Position control gains (adjusted for larger mass)
+# param set-default MPC_XY_P 1.0
+# param set-default MPC_Z_P 1.2
+
+# # Velocity control gains  
+# # param set-default MPC_XY_VEL_P 0.15
+# # param set-default MPC_XY_VEL_I 0.02
+# # param set-default MPC_XY_VEL_D 0.01
+
+# # param set-default MPC_Z_VEL_P 0.2
+# # param set-default MPC_Z_VEL_I 0.02
+# # param set-default MPC_Z_VEL_D 0.0
+
+# # Attitude control gains (conservative for stability)
+# param set-default MC_ROLL_P 6.0
+# param set-default MC_ROLLRATE_P 0.15
+# param set-default MC_ROLLRATE_I 0.05
+# param set-default MC_ROLLRATE_D 0.003
+
+# param set-default MC_PITCH_P 6.0
+# param set-default MC_PITCHRATE_P 0.15
+# param set-default MC_PITCHRATE_I 0.05
+# param set-default MC_PITCHRATE_D 0.003
+
+# param set-default MC_YAW_P 2.8
+# param set-default MC_YAWRATE_P 0.2
+# param set-default MC_YAWRATE_I 0.1
+# param set-default MC_YAWRATE_D 0.0
+
+# # Maximum rates (conservative for stable flight)
+# param set-default MC_ROLLRATE_MAX 120.0
+# param set-default MC_PITCHRATE_MAX 120.0
+# param set-default MC_YAWRATE_MAX 90.0
+
+# # Maximum tilt angle
+# param set-default MPC_TILTMAX_AIR 35.0
+# param set-default MPC_TILTMAX_LND 15.0
+
+# # Landing parameters
+# param set-default MPC_LAND_SPEED 0.7
+# param set-default MPC_TKO_SPEED 1.5
+
+# # Battery parameters (for 4S LiPo)
+# param set-default BAT1_V_EMPTY 14.0
+# param set-default BAT1_V_CHARGED 16.8
+# param set-default BAT1_N_CELLS 4
+
+# # Failsafe parameters
+# param set-default NAV_RCL_ACT 2
+# param set-default NAV_DLL_ACT 2
+
+# # EKF2 parameters for better GPS/IMU fusion
+# param set-default EKF2_GPS_V_NOISE 0.3
+# param set-default EKF2_GPS_P_NOISE 0.5
+# param set-default EKF2_ACC_NOISE 0.35
+# param set-default EKF2_GYR_NOISE 0.015
+
+# # Geofence (optional, for safety)
+# param set-default GF_ACTION 1
+# param set-default GF_MAX_HOR_DIST 100
+# param set-default GF_MAX_VER_DIST 50
