@@ -92,6 +92,9 @@ private:
     // Timing
     const double dt_ = 0.02; // 20ms = 50Hz
 
+    double final_velocity = 0.0;
+    Vector4d v0;
+
     void initialize_trajectory()
     {
         // Define 7 waypoints: simple up and down movement (max 5m height)
@@ -123,7 +126,7 @@ private:
         
         // Calculate segment durations
         segment_durations_.clear();
-        for (size_t i = 1; i < waypoints_.size(); ++i) {
+        for (size_t i = 1; i < waypoints_.size(); i++) {
             double duration = waypoints_[i].time - waypoints_[i-1].time;
             segment_durations_.push_back(duration);
         }
@@ -253,7 +256,7 @@ private:
     {
         segment_coefficients_.clear();
         
-        for (size_t i = 0; i < waypoints_.size() - 1; ++i) {
+        for (size_t i = 0; i < waypoints_.size()-1; i++) {
             VectorXd coeffs = compute_segment_coefficients(i, i + 1);
             segment_coefficients_.push_back(coeffs);
         }
@@ -275,6 +278,10 @@ private:
         pos_f(3) = pos_i(3) + utilities::angleError(wp_end.yaw, wp_start.yaw);
         
         Vector4d e = pos_f - pos_i;
+
+        // initial sdot
+        double initial_velocity = this->final_velocity;
+        // update s_f
         double s_f = e.norm();
         
         // Setup boundary conditions for smooth trajectory
@@ -286,9 +293,14 @@ private:
         Matrix<double, 6, 6> A;
         
         // For smooth continuous motion, we want non-zero velocity at intermediate points
-        double final_velocity = (end_idx < static_cast<int>(waypoints_.size()) - 1) ? s_f * 0.1 : 0.0;
+        this->final_velocity = (end_idx < static_cast<int>(waypoints_.size()) - 1) ? s_f * 0.1 : 0.0;
+
+        // std::cout << "v0 = " << initial_velocity << std::endl;
+        // std::cout << "vf = " << this->final_velocity << std::endl;
         
-        b << 0.0, 0.0, 0.0, s_f, final_velocity, 0.0;
+        b << 0.0, initial_velocity, 0.0, s_f, this->final_velocity, 0.0;
+
+        // std::cout << "b = " << b << std::endl;
         
         A << 0, 0, 0, 0, 0, 1,
              0, 0, 0, 0, 1, 0,
@@ -336,7 +348,7 @@ private:
         // Find current segment
         double segment_time = trajectory_time_;
         int segment_idx = 0;
-        for (size_t i = 0; i < segment_durations_.size(); ++i) {
+        for (size_t i = 0; i < segment_durations_.size(); i++) {
             if (segment_time <= segment_durations_[i]) {
                 segment_idx = i;
                 break;
@@ -380,19 +392,36 @@ private:
         double s_f = e.norm();
         
         // Compute trajectory values using polynomial
-        double s = x(0) * std::pow(t, 5.0) + x(1) * std::pow(t, 4.0) + x(2) * std::pow(t, 3.0) +
-                   x(3) * std::pow(t, 2.0) + x(4) * t + x(5);
+        double s    = x(0) * std::pow(t, 5.0) 
+                    + x(1) * std::pow(t, 4.0) 
+                    + x(2) * std::pow(t, 3.0) 
+                    + x(3) * std::pow(t, 2.0) 
+                    + x(4) * t 
+                    + x(5);
         
-        double s_d = 5.0 * x(0) * std::pow(t, 4.0) + 4.0 * x(1) * std::pow(t, 3.0) + 
-                     3.0 * x(2) * std::pow(t, 2.0) + 2.0 * x(3) * t + x(4);
+        double s_d  = 5.0 * x(0) * std::pow(t, 4.0) 
+                    + 4.0 * x(1) * std::pow(t, 3.0) 
+                    + 3.0 * x(2) * std::pow(t, 2.0) 
+                    + 2.0 * x(3) * t 
+                    + x(4);
         
-        double s_dd = 20.0 * x(0) * std::pow(t, 3.0) + 12.0 * x(1) * std::pow(t, 2.0) +
-                      6.0 * x(2) * t + x(3);
+        double s_dd = 20.0 * x(0) * std::pow(t, 3.0) 
+                    + 12.0 * x(1) * std::pow(t, 2.0) 
+                    + 6.0 * x(2) * t 
+                    + x(3);
         
         // Convert to Cartesian coordinates
         Vector4d ref_pos = pos_i + s * e / s_f;
         Vector4d ref_vel = s_d * e / s_f;
         Vector4d ref_acc = s_dd * e / s_f;
+
+        // if(t >= (segment_durations_[segment_idx]-dt_) && segment_idx<segment_durations_.size()){
+        //     // store vf
+        //     v0 = ref_vel;
+        // }
+        // else{
+        //     v0 = {0,0,0,0};
+        // }
 
         RCLCPP_INFO(this->get_logger(), 
                 "[compute trajectory setpoint] Sending yaw_ref = %f°", ref_pos(3) * 180 / M_PI);
