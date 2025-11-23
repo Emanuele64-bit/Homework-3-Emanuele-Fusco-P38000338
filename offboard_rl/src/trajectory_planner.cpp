@@ -1,3 +1,4 @@
+// file: trajectory_planner_yaw_fix.cpp
 #include <iostream>
 #include <rclcpp/rclcpp.hpp>
 #include <cmath>
@@ -57,7 +58,7 @@ public:
             "/fmu/in/vehicle_command", 10);
 
         // Timers
-        timer_offboard_ = this->create_wall_timer(100ms, std::bind(&TrajectoryPlanner::activate_offboard, this));
+        timer_offboard_ = this->create_wall_timer(20ms, std::bind(&TrajectoryPlanner::activate_offboard, this));
         timer_trajectory_publish_ = this->create_wall_timer(20ms, std::bind(&TrajectoryPlanner::publish_trajectory_setpoint, this));
 
         // Initialize trajectory with waypoints
@@ -100,8 +101,6 @@ private:
     const double dt_ = 0.02; // 20ms = 50Hz
     
     // Velocity smoothing factor (adjust between 0.0 - 1.0)
-    // 0.0 = stop at waypoints, 1.0 = maximum smoothness
-    // RIDOTTO per evitare oscillazioni
     const double velocity_smoothing_ = 0.1;
 
     void initialize_trajectory()
@@ -114,23 +113,23 @@ private:
         // Waypoint 1: Climb up
         waypoints_.emplace_back(0.0, 0.0, -5.0, 0.0, 8.0);
         
-        // Waypoint 2: Move forward
-        waypoints_.emplace_back(5.0, 2.0, -5.0, 0.0, 16.0);
-        
         // Waypoint 3: Move right
-        waypoints_.emplace_back(0.0, 6.0, -5.0, 0.0, 24.0);
+        waypoints_.emplace_back(0.0, 6.0, -5.0, 0.0, 16.0);
         
         // Waypoint 4: Move back
-        waypoints_.emplace_back(-5.0, 2.0, -5.0, 0.0, 32.0);
+        waypoints_.emplace_back(-6.0, 8.0, -5.0, 0.0, 24.0);
         
         // Waypoint 5: Move diagonal
-        waypoints_.emplace_back(-3.0, -4.0, -5.0, 0.0, 40.0);
+        waypoints_.emplace_back(-11.0, 3.0, -5.0, 0.0, 32.0);
         
         // Waypoint 6: Move right
-        waypoints_.emplace_back(3.0, -4.0, -5.0, 0.0, 48.0);
+        waypoints_.emplace_back(-6.0, -2.0, -5.0, 0.0, 40.0);
         
         // Waypoint 7: Return
-        waypoints_.emplace_back(5.0, 2.0, -5.0, 0.0, 56.0);
+        waypoints_.emplace_back(0.0, 0.0, -5.0, 0.0, 48.0);
+
+        // Waypoint 3: Move right
+        waypoints_.emplace_back(0.0, 0.0, -10.0, 0.0, 56.0);
         
         // Calculate segment durations
         segment_durations_.clear();
@@ -186,7 +185,7 @@ private:
             
             // Update all other waypoints relative to initial angle
             waypoints_[1].yaw = waypoints_[0].yaw;
-            waypoints_[2].yaw = waypoints_[1].yaw + 21.8 * M_PI / 180.0;   
+            waypoints_[2].yaw = waypoints_[1].yaw + 121.8 * M_PI / 180.0;   
             waypoints_[3].yaw = waypoints_[2].yaw + 72.0 * M_PI / 180.0;  
             waypoints_[4].yaw = waypoints_[3].yaw + 72.0 * M_PI / 180.0;  
             waypoints_[5].yaw = waypoints_[4].yaw + 72.0 * M_PI / 180.0;  
@@ -242,10 +241,12 @@ private:
 
         // Publish offboard control mode
         OffboardControlMode msg{};
+        // We want PX4 to accept yaw coming from trajectory_setpoint, so DO NOT set attitude = true.
+        // Set attitude = false so that yaw field in trajectory_setpoint is used by PX4.
         msg.position = true;
         msg.velocity = true;
-        msg.acceleration = true;
-        msg.attitude = true;
+        msg.acceleration = false; // optional: false is fine, position+velocity is sufficient
+        msg.attitude = false;     // <-- IMPORTANT: must be false to allow trajectory_setpoint.yaw to be used
         msg.body_rate = false;
         msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;
         offboard_control_mode_publisher_->publish(msg);
@@ -390,10 +391,33 @@ private:
 
     void publish_trajectory_setpoint()
     {
+        // Always publish a trajectory_setpoint at the publish rate to avoid PX4 failsafe.
+        // If trajectory not started yet, publish a hold setpoint (current pos + current yaw).
+        uint64_t now = this->get_clock()->now().nanoseconds() / 1000;
+
         if (!offboard_active_ || !trajectory_started_) {
+            // publish hold setpoint so PX4 receives setpoints before switching to Offboard
+            TrajectorySetpoint hold{};
+            hold.position = {static_cast<float>(current_position_.x),
+                             static_cast<float>(current_position_.y),
+                             static_cast<float>(current_position_.z)};
+            // compute current yaw from attitude quaternion (safe fallback to 0 if not available)
+            float yaw = 0.0f;
+            if (current_attitude_.q[0] != 0.0f || current_attitude_.q[1] != 0.0f ||
+                current_attitude_.q[2] != 0.0f || current_attitude_.q[3] != 0.0f) {
+                auto rpy = utilities::quatToRpy(Vector4d(
+                    current_attitude_.q[0], current_attitude_.q[1],
+                    current_attitude_.q[2], current_attitude_.q[3]));
+                yaw = static_cast<float>(rpy[2]);
+            }
+            hold.yaw = yaw;
+            hold.yawspeed = 0.0f;
+            hold.timestamp = now;
+            trajectory_setpoint_publisher_->publish(hold);
             return;
         }
 
+        // From here: trajectory has started and we compute real setpoints
         // Check if trajectory is complete
         if (trajectory_time_ > total_trajectory_time_) {
             RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 1000, 
@@ -408,8 +432,8 @@ private:
             msg.velocity = {0.0f, 0.0f, 0.0f};
             msg.acceleration = {0.0f, 0.0f, 0.0f};
             msg.yaw = static_cast<float>(final_wp.yaw);
-            msg.yawspeed = 0.0f;
-            msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;
+            msg.yawspeed = 0.0f; // ensure zero yaw speed when holding
+            msg.timestamp = now;
             trajectory_setpoint_publisher_->publish(msg);
             return;
         }
