@@ -18,7 +18,7 @@ Open a new terminal, launch **QGroundControl** with:
 .\QGroundControl-x86_64.AppImage
 ```
 and wait until the drone shows as **Ready to Fly**.
-To make the drone take off and fly around the map, go back to the PX4 terminal (the one started at the beginning) and write:
+To make the drone take off and fly around the map, use the takeoff button in Qgroundcontrol or go back to the PX4 terminal (the one started at the beginning) and write:
 ```pxh
 commander takeoff
 ```
@@ -37,7 +37,7 @@ In an another terminal connected to the container, go inside the folder containi
 ```sh
 . DDS_run.sh
 ```
-Start a new simulation as seen before, with the drone **Ready to Fly** on the ground. Then, in another shell connected to the container, source the workspace and run the `force_land` node:
+Start a new simulation as seen before with the make command, with the drone **Ready to Fly** on the ground. Then, in another shell connected to the container, source the workspace and run the `force_land` node:
 ```sh
 . install/setup.bash
 ros2 run force_land force_land
