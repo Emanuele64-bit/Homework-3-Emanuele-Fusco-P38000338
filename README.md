@@ -16,16 +16,15 @@ Proceding with the folders:
 * put `/enu_publisher`, `/force_land`, `/fyd_subset`, `/offboard_rl` and `/plot` in the image fold with all the packages.
 
 ## Fly Your Drone
-Run the new container and navigate to the **PX4-Autopilot** folder. Therefore, execute the following command to spawn the drone **fyd** in **Gazebo**:
-```sh
-make px4_sitl gz_fyd
-```
-Once it has spawned, right-click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
-Open a new terminal, launch **QGroundControl** with:
+Open a new terminal and launch **QGroundControl** with:
 ```sh
 ./QGroundControl-x86_64.AppImage
 ```
-and wait until the drone shows as **Ready to Fly**.
+In another terminal, run the container and navigate to the **PX4-Autopilot** folder. Therefore, execute the following command to spawn the drone **fyd** in **Gazebo**:
+```sh
+make px4_sitl gz_fyd
+```
+Once it has spawned, right-click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`. Wait until the drone shows as **Ready to Fly**.
 To make the drone take off and fly around the map, use the takeoff button in Qgroundcontrol or go back to the PX4 terminal (the one started at the beginning) and write:
 ```pxh
 commander takeoff
@@ -36,7 +35,7 @@ commander land
 ```
 
 ## Force land
-Build all the required packages in a new terminal connected to the container and source it:
+Build and source all the required packages in a new terminal connected to the container as follows:
 ```sh
 colcon build --packages-select px4_msgs force_land
 . install/setup.bash
