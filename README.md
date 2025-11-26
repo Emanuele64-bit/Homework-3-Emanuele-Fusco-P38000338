@@ -78,7 +78,7 @@ Inside a new terminal connected to the container, build the `offboard_rl` packag
 colcon build --packages-select offboard_rl
 . install/setup.bash
 ```
-Restart the simulation again with the bridge activated through the `DDS_run.sh` script and follow the drone. In a new terminal, connect to the container and run the `trajectory_planner` node:
+Restart the simulation again with the `make` command and the bridge activated through the `DDS_run.sh` script, then follow the drone. In a new terminal, connect to the container and run the `trajectory_planner` node:
 ```
 ros2 run offboard_rl trajectory_planner
 ```
