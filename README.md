@@ -45,6 +45,7 @@ Go inside the folder containing `DDS_run.sh` and create the bridge between ROS2 
 . DDS_run.sh
 ```
 >:mag: **Note**: Do not close this terminal as the bridge will be used until the end.
+
 In an another terminal connected to the container, start a new simulation as seen before with the `make` command, with the drone **Ready to Fly** on the ground. Then, in another shell connected to the container, source the workspace and run the `force_land` node:
 ```sh
 . install/setup.bash
@@ -64,7 +65,8 @@ To visualize the result recorded in the bag file, go inside the `/ros2_ws` folde
 >ros2 run rqt_plot rqt_plot
 >```
 3. add `/ENU_z/data` and `/fmu/out/manual_control_setpoint/throttle` in the plot;
-4. play the bag in a new connected terminal as follows:
+4. be sure to close the gazebo simulation of the drone;
+5. play the bag in a new connected terminal as follows inside the `/ros2_ws/src` folder:
 >```sh
 >. install/setup.bash
 >ros2 bag play fyd_subset/
