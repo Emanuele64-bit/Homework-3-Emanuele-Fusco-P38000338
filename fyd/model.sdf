@@ -172,7 +172,7 @@
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
-            <uri>model://x500_base/meshes/1345_prop_cw.stl</uri>
+            <uri>model://fyd/meshes/1345_prop_cw.stl</uri>
           </mesh>
         </geometry>
         <material>
@@ -212,7 +212,7 @@
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
-            <uri>model://x500_base/meshes/1345_prop_ccw.stl</uri>
+            <uri>model://fyd/meshes/1345_prop_ccw.stl</uri>
           </mesh>
         </geometry>
         <material>
@@ -252,7 +252,7 @@
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
-            <uri>model://x500_base/meshes/1345_prop_ccw.stl</uri>
+            <uri>model://fyd/meshes/1345_prop_ccw.stl</uri>
           </mesh>
         </geometry>
         <material>
@@ -292,7 +292,7 @@
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
-            <uri>model://x500_base/meshes/1345_prop_cw.stl</uri>
+            <uri>model://fyd/meshes/1345_prop_cw.stl</uri>
           </mesh>
         </geometry>
         <material>
