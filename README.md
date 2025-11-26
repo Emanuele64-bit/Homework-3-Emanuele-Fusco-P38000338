@@ -91,7 +91,7 @@ Open a new terminal connected to the container, and run `plotjuggler`:
 ```sh
 ros2 run plotjuggler plotjuggler
 ```
-Inside the application click on `Start` button on the left side and add the topic `/fmu/out/vehicle_local_position`. After selecting `OK`, it will appear inside the `Timeseries List`. Set the `Buffer` size to `100` and re-run the trajectory as seen before. Once the trajectory is complete, check the `CSV Exporter` box: a new window will be opened. Select `first` and `last` as `Start time` and `End time`, respectively. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` inside the `/plot` folder.
+Inside the application click on `Start` button on the left side and add the topic `/fmu/out/vehicle_local_position`. After selecting `OK`, it will appear inside the `Timeseries List`. Set the `Buffer` size to `500` and re-run the trajectory as seen before. Once the trajectory is complete, check the `CSV Exporter` box: a new window will be opened. Select `first` and `last` as `Start time` and `End time`, respectively. Then click on the `File` button in order to `Export Data Range` and save the file as `data.csv` inside the `/plot` folder.
 We added the `/scripts` folder inside the `/offboard_rl` package: this contains the Python script we used to plot the trajectory recorded in the `data.csv` file (also included in this repository).
 Hence, close `plotjuggler`, go inside `/scripts` and execute:
 ```sh
