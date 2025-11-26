@@ -3,19 +3,19 @@
 
 :construction_worker: **Emanuele Fusco**, *P380000338*
 
-:construction_worker: **Francesco Romano**, *P38000363*
-
 :construction_worker: **Giacomo Ricco**, *P380000354*
 
+:construction_worker: **Francesco Romano**, *P38000363*
+
 ## Fly Your Drone
-Run the new container and navigate to the **PX4** folder. Therefore, execute the following command to spawn the drone **fyd** in **Gazebo**:
+Run the new container and navigate to the **PX4-Autopilot** folder. Therefore, execute the following command to spawn the drone **fyd** in **Gazebo**:
 ```sh
 make px4_sitl gz_fyd
 ```
 Once it has spawned, right-click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
 Open a new terminal, launch **QGroundControl** with:
 ```sh
-./QGroundControl-x86_64.AppImage
+.\QGroundControl-x86_64.AppImage
 ```
 and wait until the drone shows as **Ready to Fly**.
 To make the drone take off and fly around the map, use the takeoff button in Qgroundcontrol or go back to the PX4 terminal (the one started at the beginning) and write:
@@ -28,12 +28,12 @@ commander land
 ```
 
 ## Force land
-Build all the required packages in a new terminal connected to the container:
+Build all the required packages in a new terminal connected to the container and source it:
 ```sh
 colcon build --packages-select px4_msgs force_land
 . install/setup.bash
 ```
-In an another terminal connected to the container, go inside the folder containing `DDS_run.sh` and create the bridge with:
+In an another terminal connected to the container, go inside the folder containing `DDS_run.sh` and create the bridge between ROS2 and PX4 with:
 ```sh
 . DDS_run.sh
 ```
@@ -73,7 +73,7 @@ ros2 run offboard_rl trajectory_planner
 ```
 >:mag: **Note:** Before starting this node, be sure that the drone is **Ready To Fly** and the `uxrce_dds_client` has successfully created all the topics.
 
-While the trajectory is executed, the drone should climb to **5m** and draw a pentagon on the **xy** plane. It can be clearly seen through the `QGroundControl` application by means of a map's zoom. Inside the report you can find the link to the video we made.
+While the trajectory is executed, the drone should climb to **5m** and draw a pentagon on the **xy** plane. It can be clearly seen through the `QGroundControl` application by means of a map's zoom. In the report you can find the link to the video we made.
 ### XY plane plot
 Open a new terminal connected to the container, and run `plotjuggler`:
 ```sh
