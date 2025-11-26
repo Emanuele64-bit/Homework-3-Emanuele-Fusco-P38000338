@@ -7,6 +7,14 @@
 
 :construction_worker: **Francesco Romano**, *P38000363*
 
+## Setting up
+Once you have done the `git clone`, you will see 6 folders and 4 files including the README.md. Starting frome the files:
+* put **dds_topics.yaml** inside `/PX4-Autopilot/src/modules/uxrce_dds_client`
+* put **2244_gz_fyd** and **CMakeLists.txt** inside `/PX4-Autopilot/ROMFS/px4fmu_common/init.d-posix/airframes`
+Proceding with the folders:
+* put `/fyd` inside `/PX4-Autopilot/Tools/simulation/gz/models`
+* put `/enu_publisher`, `/force_land`, `/fyd_subset`, `/offboard_rl` and `/plot` in the image fold whith all the packages.
+
 ## Fly Your Drone
 Run the new container and navigate to the **PX4-Autopilot** folder. Therefore, execute the following command to spawn the drone **fyd** in **Gazebo**:
 ```sh
