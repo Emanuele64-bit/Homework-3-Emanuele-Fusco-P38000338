@@ -65,7 +65,7 @@ To visualize the result recorded in the bag file, go inside the `/ros2_ws` folde
 >ros2 run rqt_plot rqt_plot
 >```
 3. add `/ENU_z/data` and `/fmu/out/manual_control_setpoint/throttle` in the plot;
-4. be sure to close the gazebo simulation of the drone;
+4. be sure to close the Gazebo simulation of the drone;
 5. play the bag in a new connected terminal as follows inside the `/ros2_ws/src` folder:
 >```sh
 >. install/setup.bash
