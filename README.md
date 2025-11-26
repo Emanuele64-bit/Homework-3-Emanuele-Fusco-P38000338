@@ -40,11 +40,11 @@ Build and source all the required packages in a new terminal connected to the co
 colcon build --packages-select px4_msgs force_land
 . install/setup.bash
 ```
-In an another terminal connected to the container, go inside the folder containing `DDS_run.sh` and create the bridge between ROS2 and PX4 with:
+Go inside the folder containing `DDS_run.sh` and create the bridge between ROS2 and PX4 with:
 ```sh
 . DDS_run.sh
 ```
-Start a new simulation as seen before with the make command, with the drone **Ready to Fly** on the ground. Then, in another shell connected to the container, source the workspace and run the `force_land` node:
+In an another terminal connected to the container, start a new simulation as seen before with the `make` command, with the drone **Ready to Fly** on the ground. Then, in another shell connected to the container, source the workspace and run the `force_land` node:
 ```sh
 . install/setup.bash
 ros2 run force_land force_land
