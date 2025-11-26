@@ -13,7 +13,7 @@ Once you have done the `git clone`, you will see 6 folders and 4 files including
 * put **2244_gz_fyd** and **CMakeLists.txt** inside `/PX4-Autopilot/ROMFS/px4fmu_common/init.d-posix/airframes`
 Proceding with the folders:
 * put `/fyd` inside `/PX4-Autopilot/Tools/simulation/gz/models`
-* put `/enu_publisher`, `/force_land`, `/fyd_subset`, `/offboard_rl` and `/plot` in the image fold whith all the packages.
+* put `/enu_publisher`, `/force_land`, `/fyd_subset`, `/offboard_rl` and `/plot` in the image fold with all the packages.
 
 ## Fly Your Drone
 Run the new container and navigate to the **PX4-Autopilot** folder. Therefore, execute the following command to spawn the drone **fyd** in **Gazebo**:
@@ -23,7 +23,7 @@ make px4_sitl gz_fyd
 Once it has spawned, right-click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
 Open a new terminal, launch **QGroundControl** with:
 ```sh
-.\QGroundControl-x86_64.AppImage
+./QGroundControl-x86_64.AppImage
 ```
 and wait until the drone shows as **Ready to Fly**.
 To make the drone take off and fly around the map, use the takeoff button in Qgroundcontrol or go back to the PX4 terminal (the one started at the beginning) and write:
