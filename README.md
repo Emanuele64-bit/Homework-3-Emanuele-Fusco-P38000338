@@ -15,7 +15,7 @@ make px4_sitl gz_fyd
 Once it is spawned, right click on the `fyd_0` inside the `Entity Tree`, go to `Follow Options` and select `Follow`.
 Open a new terminal, launch **QGroundControl** with:
 ```sh
-.\QGroundControl-x86_64.AppImage
+./QGroundControl-x86_64.AppImage
 ```
 and wait until the drone shows as **Ready to Fly**.
 to make the drone fly and able to go around the map, in the PX4 terminal, i.e. the one we started at the beginning, write:
