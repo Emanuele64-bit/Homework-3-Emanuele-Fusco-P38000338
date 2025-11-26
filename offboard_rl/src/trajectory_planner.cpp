@@ -190,7 +190,7 @@ private:
             waypoints_[4].yaw = waypoints_[3].yaw + 72.0 * M_PI / 180.0;  
             waypoints_[5].yaw = waypoints_[4].yaw + 72.0 * M_PI / 180.0;  
             waypoints_[6].yaw = waypoints_[5].yaw + 72.0 * M_PI / 180.0;
-            waypoints_[7].yaw = waypoints_[6].yaw + 72.0 * M_PI / 180.0;
+            waypoints_[7].yaw = waypoints_[6].yaw;
 
             initial_yaw_set_ = true;
             
